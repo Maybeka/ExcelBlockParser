@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
-import { closeElectronApp, launchElectronApp } from './electronLaunch'
+import { closeElectronApp, launchElectronApp, observeProjectSave, waitForProjectSave } from './electronLaunch'
 
 const root = process.cwd()
 const salesPath = resolve(root, 'examples', 'test_data.xlsx')
@@ -149,8 +149,10 @@ test('keeps two real workbooks isolated across open, switch, preview, and save a
     await page.getByRole('tab', { name: /Regions/ }).click()
     await expect(page.getByLabel('Regions (1)').getByText('catalog_region', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Close preview' }).click()
+    await observeProjectSave(page)
     await page.getByRole('button', { name: 'Project actions' }).click()
     await page.getByRole('menuitem', { name: /Save Project As/ }).click()
+    await waitForProjectSave(page)
 
     await expect.poll(async () => {
       try { return JSON.parse(await readFile(outputPath, 'utf8')).version } catch { return null }

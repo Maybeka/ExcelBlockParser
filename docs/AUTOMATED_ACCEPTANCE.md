@@ -21,6 +21,13 @@ harness; macOS native tests do not replace Windows acceptance.
    extraction. This excludes a developer Python from startup but is not a fresh
    organization-managed VM. Source and downloaded EXE run the same
    native suite, including endurance checks.
+6. For a complete local non-interactive audit, also run `npm run test:native:full`
+   and the optional `npm run test:packaged` Electron development checks. Both run
+   all three native spec files, not just smoke. When preserving an existing
+   `release/` directory, build with an isolated electron-builder output directory
+   and replay the same suite with `ELECTRON_E2E_EXECUTABLE` pointing to that package.
+   Save assertions wait for the application's completion notice before reading
+   JSON; file existence alone can observe an in-progress Save As rebase write.
 
 `--suite NAME` selects native groups without silently skipping the default full
 inventory. `PYWEBVIEW_SOAK_CYCLES` accepts 6-200 (default 20). A completion report

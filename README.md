@@ -50,6 +50,7 @@ npm run test:types    # strict renderer, test-fixture and desktop type contracts
 npm run test:unit     # generates the large fixture, then runs unit/integration tests
 npm test              # browser-mode UI tests
 npm run test:native   # built Electron end-to-end development workflow
+npm run test:native:full # all Electron development workflows, including restart and multi-workbook cases
 npm run test:packaged # optional Electron package smoke test; not a CI/release gate
 npm run test:release  # release-tag/package-version consistency
 npm run test:pywebview # production host, real helper, bounded I/O and cleanup

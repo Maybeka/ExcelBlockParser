@@ -4,6 +4,29 @@ import { resolve } from 'node:path'
 
 const root = process.cwd()
 
+export async function observeProjectSave(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const state = window as Window & { __saveObserver?: MutationObserver; __saveCompleted?: boolean }
+    state.__saveObserver?.disconnect()
+    const previous = document.querySelector('.project-save-notice')
+    state.__saveCompleted = false
+    const observer = new MutationObserver(() => {
+      const notice = document.querySelector('.project-save-notice')
+      if (notice && notice !== previous) {
+        state.__saveCompleted = true
+        observer.disconnect()
+      }
+    })
+    state.__saveObserver = observer
+    observer.observe(document.body, { childList: true, subtree: true })
+  })
+}
+
+export async function waitForProjectSave(page: Page): Promise<void> {
+  // The notice follows both Save As writes, unlike file existence or parseability.
+  await page.waitForFunction(() => (window as Window & { __saveCompleted?: boolean }).__saveCompleted === true)
+}
+
 export function electronTestEnv(extra: Record<string, string> = {}): Record<string, string> {
   const env: Record<string, string> = {}
   for (const [key, value] of Object.entries(process.env)) {

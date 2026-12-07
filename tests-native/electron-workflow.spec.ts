@@ -2,7 +2,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { access, copyFile, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
-import { closeElectronApp, launchElectronApp, waitForElectronExit } from './electronLaunch'
+import { closeElectronApp, launchElectronApp, observeProjectSave, waitForElectronExit, waitForProjectSave } from './electronLaunch'
 
 const root = process.cwd()
 const workbookPath = resolve(root, 'examples', 'test_data.xlsx')
@@ -297,8 +297,10 @@ test.describe('Electron native workflow', () => {
       const settings = page.getByRole('dialog', { name: 'Project settings' })
       await expect(settings.getByText('Unavailable', { exact: true })).toBeVisible()
       await settings.getByRole('button', { name: 'Done' }).click()
+      await observeProjectSave(page)
       await page.getByRole('button', { name: 'Project actions' }).click()
       await page.getByRole('menuitem', { name: /Save Project As/ }).click()
+      await waitForProjectSave(page)
       await expect.poll(async () => { try { await access(output); return true } catch { return false } }).toBe(true)
       expect(JSON.parse(await readFile(output, 'utf8')).version).toBe(3)
     } finally {
@@ -325,10 +327,12 @@ test.describe('Electron native workflow', () => {
       await expect(settings.getByText('Unavailable', { exact: true })).toHaveCount(2)
       await settings.getByRole('button', { name: 'Done' }).click()
 
+      await observeProjectSave(page)
       await page.getByRole('button', { name: 'Project actions' }).click()
       await page.getByRole('menuitem', { name: /Save Project As/ }).click()
       const saveAnyway = page.getByRole('button', { name: 'Save anyway' })
       if (await saveAnyway.isVisible().catch(() => false)) await saveAnyway.click()
+      await waitForProjectSave(page)
       await expect.poll(async () => { try { await access(output); return true } catch { return false } }).toBe(true)
 
       const saved = JSON.parse(await readFile(output, 'utf8'))
@@ -356,10 +360,12 @@ test.describe('Electron native workflow', () => {
       const settings = page.getByRole('dialog', { name: 'Project settings' })
       await settings.getByRole('button', { name: 'Done' }).click()
 
+      await observeProjectSave(page)
       await page.getByRole('button', { name: 'Project actions' }).click()
       await page.getByRole('menuitem', { name: /Save Project$/ }).click()
       const saveAnyway = page.getByRole('button', { name: 'Save anyway' })
       if (await saveAnyway.isVisible().catch(() => false)) await saveAnyway.click()
+      await waitForProjectSave(page)
       await expect.poll(async () => {
         try {
           const saved = JSON.parse(await readFile(projectPath, 'utf8'))
@@ -380,8 +386,10 @@ test.describe('Electron native workflow', () => {
     const projectPath = resolve(directory, 'New analysis.json')
     const { app, page } = await launch({ ELECTRON_E2E_SAVE_PATH: projectPath })
     try {
+      await observeProjectSave(page)
       await page.getByRole('button', { name: 'Project actions' }).click()
       await page.getByRole('menuitem', { name: /Save Project$/ }).click()
+      await waitForProjectSave(page)
       await expect.poll(async () => {
         try { return JSON.parse(await readFile(projectPath, 'utf8')) } catch { return null }
       }).toMatchObject({ version: 3, project: { name: 'New analysis', blocks: [], regions: [] } })
