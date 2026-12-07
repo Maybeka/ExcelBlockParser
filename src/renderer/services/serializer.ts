@@ -59,7 +59,7 @@ export function serializeProject(project: ProjectConfig, parseResult: ParseResul
         ...workbook,
         displaySettings: { ...DEFAULT_WORKBOOK_DISPLAY_SETTINGS, ...workbook.displaySettings },
       })),
-    }) as ProjectConfig,
+    }) as unknown as ProjectConfig,
     data: parseResult?.data || {},
     blockResults: parseResult?.blocks || [],
     ...(parseResult?.regionResults?.length ? { regionResults: parseResult.regionResults } : {}),
@@ -78,7 +78,8 @@ export function loadProject(value: unknown): ProjectLoadResult {
     : value
   const errors = validateProjectV3Document(document)
   if (errors.length || !isRecord(document) || !isRecord(document.project)) return { errors }
-  const loadedProject = structuredClone(document.project) as ProjectConfig
+  // The complete v3 validator above checks the shape before this typed boundary.
+  const loadedProject = structuredClone(document.project) as unknown as ProjectConfig
   const project: ProjectConfig = {
     ...loadedProject,
     workbooks: loadedProject.workbooks.map(workbook => ({
@@ -90,7 +91,7 @@ export function loadProject(value: unknown): ProjectLoadResult {
     errors: [],
     project: {
       project,
-      parseResult: parseResultFrom(value),
+      parseResult: parseResultFrom(document),
     },
   }
 }

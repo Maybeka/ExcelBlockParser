@@ -90,13 +90,14 @@ export function deriveOutlineGroups(
       }
       if (start === null) continue
       const end = index - 1
+      const groupStart = start
       groups.push({
         id: `${axis}:${level}:${start}:${end}`,
         axis,
         start,
         end,
         level,
-        initialCollapsed: Array.from({ length: end - start + 1 }, (_, offset) => hidden.has(start + offset)).every(Boolean),
+        initialCollapsed: Array.from({ length: end - groupStart + 1 }, (_, offset) => hidden.has(groupStart + offset)).every(Boolean),
       })
       start = null
     }
@@ -206,7 +207,7 @@ export async function convertXlsxToWorkbookData(
 
         const cellStyle = buildCellStyle(cell, resolveColor)
         if (typeof cell.value === 'string' && hasLineBreak(cell.value) && !univerCell.p) {
-          univerCell.p = convertPlainTextToDocumentData(univerCell.v, cell.style?.font as Partial<ExcelJS.Font> | undefined, resolveColor)
+          univerCell.p = convertPlainTextToDocumentData(normalizeLineBreaks(cell.value), cell.style?.font as Partial<ExcelJS.Font> | undefined, resolveColor)
           if (cellStyle) cellStyle.tb = WrapStrategy.WRAP
         }
         if (cellStyle) {
@@ -331,7 +332,7 @@ export async function convertXlsxToWorkbookData(
           ? { width: range.ext.width, height: range.ext.height }
           : imageRangeSize(range, worksheet)
         if (size.width <= 0 || size.height <= 0) continue
-        images.push({ sheetName: worksheet.name || worksheet.id, source, from, ...size })
+        images.push({ sheetName: worksheet.name || String(worksheet.id), source, from, ...size })
       }
     }
     imageExtractionMs = performance.now() - imageExtractionStartedAt
@@ -399,9 +400,11 @@ async function workbookImageToDataUri(image: ExcelJS.Image | undefined, rasteriz
     const source = image.base64.startsWith('data:') ? image.base64 : `data:image/${extension};base64,${image.base64}`
     if (!['emf', 'wmf'].includes(extension)) return source
   }
-  let bytes = image.buffer instanceof ArrayBuffer
-    ? new Uint8Array(image.buffer)
-    : image.buffer ? new Uint8Array(image.buffer.buffer, image.buffer.byteOffset, image.buffer.byteLength) : undefined
+  // ExcelJS declares ArrayBuffer but its Node loader also returns Buffer views.
+  const buffer: unknown = image.buffer
+  let bytes = buffer instanceof ArrayBuffer
+    ? new Uint8Array(buffer)
+    : buffer && ArrayBuffer.isView(buffer) ? new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength) : undefined
   if (!bytes && image.base64) {
     const encoded = image.base64.includes(',') ? image.base64.slice(image.base64.indexOf(',') + 1) : image.base64
     const binary = atob(encoded)

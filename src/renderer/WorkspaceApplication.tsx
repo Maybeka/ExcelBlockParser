@@ -135,7 +135,7 @@ export function WorkspaceApplication() {
   const [workbookBrowserMode, setWorkbookBrowserMode] = useState(false)
   const browserModeRestoreRef = useRef<{ sidebarHidden: boolean; inspectorHidden: boolean } | null>(null)
   const [browserModeTooltipOpen, setBrowserModeTooltipOpen] = useState(false)
-  const browserModeTooltipTimerRef = useRef<ReturnType<typeof window.setTimeout> | null>(null)
+  const browserModeTooltipTimerRef = useRef<number | null>(null)
   const [sidebarWidth, setSidebarWidth] = useState(272)
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false)
   const [workbookDiagnostics, setWorkbookDiagnostics] = useState<Record<string, ParseDiagnostic[]>>({})
@@ -397,7 +397,7 @@ export function WorkspaceApplication() {
         setPendingExitAction('quit')
         return
       }
-      void bridge.confirmCloseWindow()
+      void bridge.confirmCloseWindow?.()
     })
   }, [hasUnsavedChanges])
 
@@ -1319,6 +1319,8 @@ export function WorkspaceApplication() {
       </Modal>
       <Modal
         title={t('project.settings')}
+        centered
+        styles={{ body: { maxHeight: 'calc(100dvh - 160px)', overflowY: 'auto' } }}
         open={projectSettingsOpen}
         onCancel={() => setProjectSettingsOpen(false)}
         footer={<Button onClick={() => setProjectSettingsOpen(false)}>{t('settings.done')}</Button>}

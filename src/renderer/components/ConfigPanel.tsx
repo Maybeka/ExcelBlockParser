@@ -2,19 +2,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button, Divider, Input, Modal, Select, Switch, Tooltip } from 'antd'
 import { CompressOutlined, ExpandOutlined, PlusOutlined, SearchOutlined, SettingOutlined } from '@ant-design/icons'
-import type { BlockConfig, CellRange, ParseResult, WorkbookConfig } from '../types'
+import type { BlockConfig, CellRange, ParseResult, ProjectWorkbook } from '../types'
 import type { SpreadsheetCapability } from '../services/spreadsheetCapability'
 import { filterBlocksByTag, getAllTags } from '../services/tagUtils'
 import { BlockInspector } from './config-panel/BlockInspector'
 import { useColumnConfiguration } from './config-panel/useColumnConfiguration'
 import { useI18n } from '../i18n'
-import { resetBlockRange, type BlockRangeReset } from '../features/extraction/rangeReset'
+import { resetBlockRange, type BlockRangeReset, type BlockRangeSource } from '../features/extraction/rangeReset'
 
 export type FocusMode = 'always-editable' | 'activate-first'
 
 export interface ConfigPanelProps {
   spreadsheet: SpreadsheetCapability
-  workbooks: WorkbookConfig[]
+  workbooks: ProjectWorkbook[]
   loadedWorkbookId: string | null
   blocks: BlockConfig[]
   activeBlockId: string

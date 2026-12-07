@@ -22,6 +22,7 @@ def main():
     parser.add_argument("--native-outline-suite", action="store_true", help="Verify nested native outline controls and visibility")
     parser.add_argument("--native-python-suite", action="store_true", help="Verify Python workspace input, execution, previews and export")
     parser.add_argument("--native-window-suite", action="store_true", help="Verify real native maximize and restore geometry")
+    parser.add_argument("--native-soak-suite", action="store_true", help="Repeat project, workbook and Python lifecycle checks")
     parser.add_argument("--native-recovery-stage", choices=("seed", "seed-discard-close", "recover", "discard"),
                         help="Run a native recovery restart stage, then exit")
     parser.add_argument("--native-state-dir", help="Shared temporary state directory for native recovery stages")
@@ -44,7 +45,7 @@ def main():
     if not assets.is_file():
         parser.error("Build the frontend first: npm run build:vite")
     import webview
-    testing = args.smoke_test or args.native_suite or args.native_project_suite or args.native_browser_suite or args.native_drawing_suite or args.native_outline_suite or args.native_python_suite or args.native_window_suite or bool(args.native_recovery_stage or args.native_preferences_stage)
+    testing = args.smoke_test or args.native_suite or args.native_project_suite or args.native_browser_suite or args.native_drawing_suite or args.native_outline_suite or args.native_python_suite or args.native_window_suite or args.native_soak_suite or bool(args.native_recovery_stage or args.native_preferences_stage)
     smoke_directory = tempfile.TemporaryDirectory(prefix="pywebview-smoke-") if testing and not args.native_state_dir else None
     test_directory = Path(args.native_state_dir).resolve() if args.native_state_dir else Path(smoke_directory.name) if smoke_directory else None
     if args.native_preferences_stage:
@@ -59,7 +60,7 @@ def main():
     elif args.native_drawing_suite:
         from .drawing_suite import NativeDrawingAPI
         api = NativeDrawingAPI(test_directory / "recovery")
-    elif args.native_suite or args.native_project_suite or args.native_browser_suite or args.native_outline_suite or args.native_window_suite or args.native_recovery_stage:
+    elif args.native_suite or args.native_project_suite or args.native_browser_suite or args.native_outline_suite or args.native_window_suite or args.native_soak_suite or args.native_recovery_stage:
         from .native_suite import NativeSuiteAPI
         api = NativeSuiteAPI(test_directory / "recovery")
     else:
@@ -85,7 +86,10 @@ def main():
 
     def smoke_test():
         try:
-            if args.native_window_suite:
+            if args.native_soak_suite:
+                from .soak_suite import run
+                run(window, api, smoke_directory.name)
+            elif args.native_window_suite:
                 from .window_suite import run
                 run(window, api, smoke_directory.name)
             elif args.native_preferences_stage:

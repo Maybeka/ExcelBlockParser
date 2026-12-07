@@ -43,7 +43,7 @@ export const regionPanelProvider: WorkspaceFeaturePanelProvider = {
             if (!region?.range) return
             if (region.workbookId && region.workbookId !== context.loadedWorkbookId) context.activateWorkbook(region.workbookId, region.activeSheet ?? undefined)
             else if (region.activeSheet) context.spreadsheet.setActiveSheet(region.activeSheet)
-            context.focusRange(region.workbookId, region.activeSheet, region.range)
+            context.focusRange(region.workbookId ?? null, region.activeSheet, region.range)
             context.selectProject(project => ({ ...project, activeRegionId: regionId, activeBlockId: '' }))
           }}
         />
@@ -78,7 +78,7 @@ export const regionPanelProvider: WorkspaceFeaturePanelProvider = {
         avatarClassName: 'workspace-region-avatar',
         select: () => {
           if (region.workbookId) context.activateWorkbook(region.workbookId, region.activeSheet ?? undefined)
-          context.focusRange(region.workbookId, region.activeSheet, region.range)
+          context.focusRange(region.workbookId ?? null, region.activeSheet, region.range)
           context.selectProject(project => ({ ...project, activeRegionId: region.id, activeBlockId: '' }))
         },
         move: direction => context.transactProject(project => moveRegion(project, region.id, direction)),

@@ -7,6 +7,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+import tempfile
 
 
 SUITES = (
@@ -19,6 +20,7 @@ SUITES = (
     ("python", ["--native-python-suite"]),
     ("recovery", ["--native-recovery-suite"]),
     ("preferences", ["--native-preferences-suite"]),
+    ("soak", ["--native-soak-suite"]),
     ("close-discard", ["--smoke-test", "--smoke-close-action", "discard"]),
     ("close-save", ["--smoke-test", "--smoke-close-action", "save"]),
 )
@@ -29,6 +31,26 @@ def stop_tree(process):
         subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
     else:
+        # Script workers intentionally create their own POSIX sessions. Reap
+        # descendants as well as the original application's process group.
+        if process.poll() is None:
+            rows = subprocess.run(['ps', '-axo', 'pid=,ppid='], capture_output=True,
+                                  text=True, check=True, timeout=5).stdout.splitlines()
+            children = {}
+            for row in rows:
+                pid, parent = map(int, row.split())
+                children.setdefault(parent, []).append(pid)
+            descendants = []
+            pending = list(children.get(process.pid, []))
+            while pending:
+                pid = pending.pop()
+                descendants.append(pid)
+                pending.extend(children.get(pid, []))
+            for pid in reversed(descendants):
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
         try:
             os.killpg(process.pid, signal.SIGKILL)
         except ProcessLookupError:
@@ -46,7 +68,12 @@ def run_case(command, log_path, timeout, cwd, require_report=False, extra_env=No
     if require_report:
         report.unlink(missing_ok=True)
         environment["PYWEBVIEW_TEST_REPORT"] = str(report.resolve())
-    with log_path.open("w", encoding="utf-8") as output:
+    with tempfile.TemporaryDirectory(prefix="native-case-", dir=log_path.parent) as scratch, log_path.open("w", encoding="utf-8") as output:
+        # Native profiles, Python workers and onefile extraction all belong to
+        # this case, rather than the user's global temp directory.
+        environment.update(TMPDIR=scratch, TEMP=scratch, TMP=scratch)
+        if extra_env:
+            environment.update(extra_env)
         process = subprocess.Popen(command, cwd=cwd, stdout=output,
                                    stderr=subprocess.STDOUT,
                                    start_new_session=os.name != "nt", env=environment)
@@ -71,6 +98,7 @@ def main():
     parser.add_argument("--timeout", type=float, default=600)
     parser.add_argument("--logs", default=".tmp/pywebview-native-logs")
     parser.add_argument("--executable", help="Replay the packaged application instead of the source host")
+    parser.add_argument("--suite", action="append", choices=[name for name, _ in SUITES], help="Run selected suites only (repeatable)")
     args = parser.parse_args()
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
@@ -83,6 +111,8 @@ def main():
     else:
         command = [sys.executable, "-u", "-m", "desktop_pywebview"]
     for name, flags in SUITES:
+        if args.suite and name not in args.suite:
+            continue
         log = Path(args.logs) / f"{name}.log"
         if not log.is_absolute():
             log = root / log

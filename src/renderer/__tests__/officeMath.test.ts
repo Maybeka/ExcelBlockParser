@@ -36,8 +36,8 @@ describe('Office Math extraction', () => {
     const noDrawings = zipSync({ 'xl/worksheets/sheet1.xml': strToU8('<worksheet/>') })
     const drawing = zipSync({ 'xl/drawings/drawing1.xml': strToU8('<drawing/>') })
 
-    expect(packageMayContainOfficeMathDrawing(noDrawings.buffer.slice(noDrawings.byteOffset, noDrawings.byteOffset + noDrawings.byteLength))).toBe(false)
-    expect(packageMayContainOfficeMathDrawing(drawing.buffer.slice(drawing.byteOffset, drawing.byteOffset + drawing.byteLength))).toBe(true)
+    expect(packageMayContainOfficeMathDrawing(Uint8Array.from(noDrawings).buffer)).toBe(false)
+    expect(packageMayContainOfficeMathDrawing(Uint8Array.from(drawing).buffer)).toBe(true)
   })
 
   it('reads an OMML formula from an XLSX drawing and preserves its anchor', async () => {
@@ -56,7 +56,7 @@ describe('Office Math extraction', () => {
     const originalParser = globalThis.DOMParser
     Object.assign(globalThis, { DOMParser: XmlDomParser })
     try {
-      const definitions = extractOfficeMathDefinitions(files.buffer.slice(files.byteOffset, files.byteOffset + files.byteLength), workbook)
+      const definitions = extractOfficeMathDefinitions(Uint8Array.from(files).buffer, workbook)
       expect(definitions).toEqual([expect.objectContaining({
         sheetName: 'Math',
         from: { column: 1, columnOffset: 0, row: 2, rowOffset: 0 },
@@ -85,7 +85,7 @@ describe('Office Math extraction', () => {
     const originalParser = globalThis.DOMParser
     Object.assign(globalThis, { DOMParser: XmlDomParser })
     try {
-      const definitions = extractOfficeMathDefinitions(files.buffer.slice(files.byteOffset, files.byteOffset + files.byteLength), workbook)
+      const definitions = extractOfficeMathDefinitions(Uint8Array.from(files).buffer, workbook)
       expect(definitions).toEqual([expect.objectContaining({
         sheetName: 'Sheet1',
         from: { column: 1, columnOffset: 22, row: 4, rowOffset: 12.666666666666666 },
@@ -132,7 +132,7 @@ describe('Office Math extraction', () => {
     Object.assign(globalThis, { DOMParser: XmlDomParser })
     try {
       const diagnostics: Array<{ sheetName: string | null; message: string }> = []
-      const definitions = extractOfficeMathDefinitions(files.buffer.slice(files.byteOffset, files.byteOffset + files.byteLength), workbook, diagnostic => diagnostics.push(diagnostic))
+      const definitions = extractOfficeMathDefinitions(Uint8Array.from(files).buffer, workbook, diagnostic => diagnostics.push(diagnostic))
       expect(definitions).toHaveLength(1)
       expect(definitions[0]!.mathMl).toContain('valid')
       expect(Number.isFinite(definitions[0]!.width)).toBe(true)
@@ -162,7 +162,7 @@ describe('Office Math extraction', () => {
     const originalParser = globalThis.DOMParser
     Object.assign(globalThis, { DOMParser: XmlDomParser })
     try {
-      const drawings = await extractEquationDrawings(files.buffer.slice(files.byteOffset, files.byteOffset + files.byteLength), workbook)
+      const drawings = await extractEquationDrawings(Uint8Array.from(files).buffer, workbook)
       expect(drawings).toEqual([expect.objectContaining({
         sheetName: 'Legacy',
         source: 'data:image/png;base64,iVBORw==',
@@ -198,7 +198,7 @@ describe('Office Math extraction', () => {
         expect(extension).toBe('emf')
         return Uint8Array.from([0x89, 0x50, 0x4e, 0x47]).buffer
       })
-      const drawings = await extractEquationDrawings(files.buffer.slice(files.byteOffset, files.byteOffset + files.byteLength), workbook, rasterize)
+      const drawings = await extractEquationDrawings(Uint8Array.from(files).buffer, workbook, rasterize)
       expect(rasterize).toHaveBeenCalledOnce()
       expect(drawings[0]?.source).toBe('data:image/png;base64,iVBORw==')
     } finally {
@@ -227,7 +227,7 @@ describe('Office Math extraction', () => {
     try {
       const rasterize = vi.fn()
       const convert = vi.fn(async () => ({ supported: true, mathMl: '<math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mstyle mathsize="58%"><mi>f</mi></mstyle><mi>x</mi></mrow></math>' }))
-      const drawings = await extractEquationDrawings(files.buffer.slice(files.byteOffset, files.byteOffset + files.byteLength), workbook, rasterize, undefined, convert)
+      const drawings = await extractEquationDrawings(Uint8Array.from(files).buffer, workbook, rasterize, undefined, convert)
       expect(convert).toHaveBeenCalledOnce()
       expect(rasterize).not.toHaveBeenCalled()
       expect(drawings[0]?.source).toMatch(/^data:image\/svg\+xml;base64,/)
@@ -317,7 +317,7 @@ describe('Office Math extraction', () => {
         expect(extension).toBe('emf')
         return Uint8Array.from([0x89, 0x50, 0x4e, 0x47]).buffer
       })
-      const drawings = await extractEquationDrawings(files.buffer.slice(files.byteOffset, files.byteOffset + files.byteLength), workbook, rasterize)
+      const drawings = await extractEquationDrawings(Uint8Array.from(files).buffer, workbook, rasterize)
       expect(rasterize).toHaveBeenCalledOnce()
       expect(drawings[0]?.source).toBe('data:image/png;base64,iVBORw==')
     } finally {
@@ -360,7 +360,7 @@ function officeMathPackage(math: string): ArrayBuffer {
     'xl/worksheets/_rels/sheet1.xml.rels': strToU8(relationships('rId1', '../drawings/drawing1.xml')),
     'xl/drawings/drawing1.xml': strToU8(`<?xml version="1.0"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="952500" cy="952500"/><m:oMath>${math}</m:oMath></xdr:oneCellAnchor></xdr:wsDr>`),
   })
-  return files.buffer.slice(files.byteOffset, files.byteOffset + files.byteLength)
+  return Uint8Array.from(files).buffer
 }
 
 function compoundFileWithPresentation(presentation: Uint8Array): Uint8Array {

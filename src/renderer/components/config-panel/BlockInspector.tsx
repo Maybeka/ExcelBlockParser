@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Button, Input, Tag, Tooltip } from 'antd'
 import { AimOutlined, CaretDownOutlined, CaretRightOutlined, CheckOutlined, CloseOutlined, DeleteOutlined, PlusOutlined, InfoCircleOutlined, RetweetOutlined } from '@ant-design/icons'
-import type { BlockConfig, CellRange, Tag as TagType, WorkbookConfig } from '../../types'
+import type { BlockConfig, CellRange, Tag as TagType, ProjectWorkbook } from '../../types'
 import type { SpreadsheetCapability } from '../../services/spreadsheetCapability'
 import { addTag, removeTag } from '../../services/tagUtils'
 import { isValidVariableName } from '../../features/extraction/validation'
@@ -27,7 +27,7 @@ export interface BlockInspectorProps {
   addingTag: boolean
   newTagInput: string
   spreadsheet: SpreadsheetCapability
-  workbooks: WorkbookConfig[]
+  workbooks: ProjectWorkbook[]
   loadedWorkbookId: string | null
   columnController: ColumnConfigurationController
   onActivate: () => void

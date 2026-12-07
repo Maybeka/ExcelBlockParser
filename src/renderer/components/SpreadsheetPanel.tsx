@@ -6,7 +6,7 @@ import { setupUniver } from '../univer/setup'
 import type { IWorkbookData } from '@univerjs/core'
 import { useUniver } from '../context/UniverContext'
 import { DEFAULT_WORKBOOK_DISPLAY_SETTINGS, type CellRange, type ParseDiagnostic, type WorkbookDisplaySettings, type WorkbookLoadSettings } from '../types'
-import { convertXlsxToWorkbookData, type ConvertedWorkbookImage, type SheetDisplaySettings, type SheetOutlineGroup } from '../services/xlsx-converter'
+import { convertXlsxToWorkbookData, type ConvertedWorkbookImage, type SheetDisplaySettings, type SheetOutlineGroup, type WorkbookConversionOptions, type ConversionResult } from '../services/xlsx-converter'
 import { convertStagedXlsxToWorkbookData } from '../services/xlsxStagedParser'
 import { scanXlsxFormulaDependencies } from '../services/xlsxFormulaDependencies'
 import { ImageSourceType, LifecycleService } from '@univerjs/core'
@@ -1104,7 +1104,7 @@ export function SpreadsheetPanel({ activeWorkbookId, activeSheet, workbookBrowse
 
         performanceStage = 'converting'
         const conversionTimeout = workbookConversionTimeoutMs(arrayBuffer.byteLength)
-        const conversionOptions = {
+        const conversionOptions: WorkbookConversionOptions = {
           parseImages: workbookLoadSettings.parseImages,
           parseOfficeMath: workbookLoadSettings.parseOfficeMath,
           rasterizeLegacyEquationPreview: async (preview, extension) => {
@@ -1128,7 +1128,7 @@ export function SpreadsheetPanel({ activeWorkbookId, activeSheet, workbookBrowse
         const stagedTargetSheet = requestedSheetName ?? activeSheet ?? (workbookLoadSettings.experimentalStagedLoading
           ? scanXlsxFormulaDependencies(arrayBuffer).sheetNames[0] ?? null
           : null)
-        const converted = await withTimeout(
+        const converted = await withTimeout<{ conversion: ConversionResult; availableSheetNames: string[] | null; staged: boolean; stagedLoadedSheetNames: string[] }>(
           workbookLoadSettings.experimentalStagedLoading && stagedTargetSheet
             ? convertStagedXlsxToWorkbookData(arrayBuffer, fileName, stagedTargetSheet, conversionOptions).then(result => {
               const staged = result.plan.mode === 'staged'

@@ -22,6 +22,13 @@ RUNTIME_ERROR = "Failed to resolve Python.Runtime.Loader.Initialize"
 BASELINE_SHA256 = "4c6ea9419cb36caef61a1b14611c66a184baa02a3cb1ef941260275a2df8ba02"
 
 
+def clean_runtime_environment():
+    """Do not let an installed Python or build venv rescue a broken bundle."""
+    windows = os.environ.get('SystemRoot', r'C:\Windows')
+    return {'PATH': os.pathsep.join((str(Path(windows) / 'System32'), windows)),
+            'PYTHONHOME': '', 'PYTHONPATH': '', 'VIRTUAL_ENV': ''}
+
+
 def mark_download(path):
     Path(f"{path}:Zone.Identifier").write_bytes(ZONE)
 
@@ -145,7 +152,7 @@ def main():
     for name, flags in (("discard", ["--smoke-test"]), ("save", ["--smoke-test", "--smoke-close-action", "save"])):
         log = workspace / f"single-file-{name}.log"
         run_case([str(executable), *flags], log, args.timeout,
-                 extracted, require_report=True, extra_env={"TEMP": str(runtime_temp), "TMP": str(runtime_temp)})
+                 extracted, require_report=True, extra_env={**clean_runtime_environment(), "TEMP": str(runtime_temp), "TMP": str(runtime_temp)})
         result = json.loads(log.with_suffix(".result.json").read_text(encoding="utf-8"))
         bundle = Path(result.get("bundleDirectory", ""))
         if not bundle.is_absolute() or not bundle.is_relative_to(runtime_temp) or bundle.exists():
@@ -161,6 +168,7 @@ def main():
         "archive": str(archive), "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
         "extractedExecutable": str(executable), "singleFile": True,
         "executableSha256": hashlib.sha256(executable.read_bytes()).hexdigest(),
+        "systemPythonExcludedFromPath": True,
     }, indent=2), encoding="utf-8")
 
 

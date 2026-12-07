@@ -73,7 +73,8 @@ function PythonInputJson({ value }: { value: unknown }) {
       value={value as Record<string, unknown>}
       className="python-project-input-json"
       shouldCollapse={({ name, namespace }) => {
-          if (name === false) return false
+          // react-json-view uses false for the unnamed root despite its typings.
+          if (name === null || (name as unknown) === false) return false
           const rootBranch = namespace.find(part => typeof part === 'string')
           return rootBranch !== 'blockResults' && rootBranch !== 'regionResults'
       }}
@@ -133,7 +134,7 @@ function symbolTreeData(nodes: PythonSymbolNode[], source: string, depth = 0): N
 interface PackageTreeNode { key: string; title: ReactNode; children?: PackageTreeNode[] }
 
 function packageTreeData(files: PythonScriptConfig['files'], entryPath: string): PackageTreeNode[] {
-  type MutableNode = PackageTreeNode & { children: PackageTreeNode[]; index: Map<string, MutableNode> }
+  type MutableNode = PackageTreeNode & { children: MutableNode[]; index: Map<string, MutableNode> }
   const root: MutableNode = { key: '__root__', title: '', children: [], index: new Map() }
   for (const file of files) {
     const parts = file.path.split('/')

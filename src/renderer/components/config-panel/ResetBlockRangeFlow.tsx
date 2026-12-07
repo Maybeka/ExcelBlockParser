@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Button, message, Radio, Select, Typography } from 'antd'
 import { CheckOutlined } from '@ant-design/icons'
-import type { BlockConfig, CellRange, WorkbookConfig } from '../../types'
+import type { BlockConfig, CellRange, ProjectWorkbook } from '../../types'
 import type { SpreadsheetCapability } from '../../services/spreadsheetCapability'
 import { useI18n } from '../../i18n'
 import type { BlockRangeSource } from '../../features/extraction/rangeReset'
@@ -9,7 +9,7 @@ import { prepareBlockRangeUpdate, type RangeMigrationMode } from '../../features
 
 interface ResetBlockRangeFlowProps {
   block: BlockConfig
-  workbooks: WorkbookConfig[]
+  workbooks: ProjectWorkbook[]
   loadedWorkbookId: string | null
   spreadsheet: SpreadsheetCapability
   onApply: (source: BlockRangeSource | ReturnType<typeof prepareBlockRangeUpdate>['update']) => void

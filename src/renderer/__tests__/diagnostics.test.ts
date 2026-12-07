@@ -12,7 +12,7 @@ describe('diagnostics coordinator', () => {
     })
   })
   it('orders errors before warnings deterministically', () => {
-    const ordered = orderDiagnostics([{ code: 'z', severity: 'warning', message: 'z' }, { code: 'b', severity: 'error', message: 'b' }, { code: 'a', severity: 'error', message: 'a' }])
-    expect(ordered.map(item => item.code)).toEqual(['a', 'b', 'z'])
+    const ordered = orderDiagnostics([{ code: 'type-conversion', severity: 'warning', message: 'z' }, { code: 'invalid-range', severity: 'error', message: 'b' }, { code: 'duplicate-key', severity: 'error', message: 'a' }])
+    expect(ordered.map(item => item.code)).toEqual(['duplicate-key', 'invalid-range', 'type-conversion'])
   })
 })

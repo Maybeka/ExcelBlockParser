@@ -6,10 +6,17 @@ import unittest
 from unittest.mock import Mock, patch
 import zipfile
 
-from .verify_distribution import RUNTIME_ERROR, download_archive, expect_original_failure, extract_download, make_archive
+from .verify_distribution import RUNTIME_ERROR, clean_runtime_environment, download_archive, expect_original_failure, extract_download, make_archive
 
 
 class DistributionTests(unittest.TestCase):
+    def test_packaged_runtime_does_not_inherit_developer_python_paths(self):
+        with patch.dict('os.environ', {'PATH': '/developer/python', 'PYTHONPATH': '/developer/modules', 'VIRTUAL_ENV': '/developer/venv'}):
+            environment = clean_runtime_environment()
+        self.assertNotIn('developer', environment['PATH'])
+        for name in ('PYTHONHOME', 'PYTHONPATH', 'VIRTUAL_ENV'):
+            self.assertEqual(environment[name], '')
+
     def test_negative_control_requires_exact_failure_and_always_reaps_process(self):
         cases = (({"completed": False, "error": RUNTIME_ERROR}, True),
                  ({"completed": False, "error": "unrelated failure"}, False),

@@ -100,7 +100,7 @@ describe('project lifecycle coordinator', () => {
       workbooks: [{ ...project.workbooks[0], sourcePath: 'workbooks/a.xlsx' }],
     }
     const readFile = vi.fn(async (path: string) => path === '/projects/demo/workbooks/a.xlsx'
-      ? bridgeOk(new ArrayBuffer(1)) : bridgeError('not found'))
+      ? bridgeOk(new ArrayBuffer(1)) : bridgeError<ArrayBuffer>('not found'))
     const result = await inspectProjectWorkbookSources(
       relativeProject,
       readFile,

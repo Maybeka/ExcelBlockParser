@@ -46,6 +46,7 @@ testing reconciliation.
 
 ```bash
 npm run test:main     # main-process file-safety policy
+npm run test:types    # strict renderer, test-fixture and desktop type contracts
 npm run test:unit     # generates the large fixture, then runs unit/integration tests
 npm test              # browser-mode UI tests
 npm run test:native   # built Electron end-to-end development workflow
@@ -71,6 +72,11 @@ The product creates reusable extraction templates and JSON output. The pywebview
 runtime also supports one explicitly invoked, project-owned Python script that
 receives the complete parsed result through a versioned JSON contract and may
 return previewable, host-written UTF-8 text artifacts. It does not provide pip
-management, a terminal, debugger, LSP, direct filesystem access, macros, external
+management, a terminal, debugger, LSP, macros, external
 workbook links, or a full Excel formula engine. See [Project Python](docs/PROJECT_PYTHON.md)
 and [Product Scope](docs/SCOPE.md) for the current boundary.
+
+Project Python scripts are trusted organization code with access to local files,
+network connections and subprocesses. This is not a security sandbox.
+See [Automated Desktop Acceptance](docs/AUTOMATED_ACCEPTANCE.md) for the repeatable
+verification gates and the small set of decisions reserved for human review.

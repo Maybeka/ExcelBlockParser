@@ -76,7 +76,7 @@ describe('XLSX workbook conversion', () => {
     const second = workbook.addWorksheet('Second')
     first.views = [{ state: 'normal', activeCell: 'C4' }]
     second.views = [{ state: 'normal', activeCell: 'D5' }]
-    workbook.views = [{ activeTab: 1 }]
+    workbook.views = [{ activeTab: 1, x: 0, y: 0, width: 1000, height: 600, firstSheet: 0, visibility: 'visible' }]
 
     const buffer = await workbook.xlsx.writeBuffer()
     const converted = await convertXlsxToWorkbookData(buffer as ArrayBuffer, 'view-state.xlsx')
@@ -107,7 +107,7 @@ describe('XLSX workbook conversion', () => {
     expect(cells[1]![0]).toMatchObject({ f: '=A1*2', v: 4 })
     expect(cells[2]![0]).toMatchObject({ v: 'Project home' })
     expect(cells[3]![0]).toMatchObject({ v: '#DIV/0!' })
-    expect(Object.values(cells).flatMap(row => Object.values(row)).some(cell => cell.v === '[object Object]')).toBe(false)
+    expect(Object.values(cells).flatMap(row => Object.values(row)).some(cell => typeof cell === 'object' && cell !== null && 'v' in cell && cell.v === '[object Object]')).toBe(false)
   })
 
   it('extracts embedded worksheet images with their anchored positions', async () => {
@@ -143,7 +143,8 @@ describe('XLSX workbook conversion', () => {
 
   it('rasterizes embedded EMF images through the host callback', async () => {
     const workbook = new ExcelJS.Workbook()
-    const imageId = workbook.addImage({ base64: 'AQID', extension: 'emf' })
+    // ExcelJS accepts metafiles at runtime but omits them from Image.extension.
+    const imageId = workbook.addImage({ base64: 'AQID', extension: 'emf' as ExcelJS.Image['extension'] })
     const sheet = workbook.addWorksheet('Data')
     sheet.addImage(imageId, { tl: { col: 0, row: 0 }, ext: { width: 32, height: 24 } })
 

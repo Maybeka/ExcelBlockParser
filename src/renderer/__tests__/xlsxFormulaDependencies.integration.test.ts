@@ -18,7 +18,7 @@ const fixturePaths = [
 function countConvertedFormulas(converted: Awaited<ReturnType<typeof convertXlsxToWorkbookData>>): Record<string, number> {
   return Object.fromEntries(converted.workbookData.sheetOrder.map(sheetName => {
     const sheet = converted.workbookData.sheets[sheetName]
-    const count = Object.values(sheet?.cellData ?? {}).flatMap(row => Object.values(row)).filter(cell => Boolean(cell.f)).length
+    const count = Object.values(sheet?.cellData ?? {}).flatMap(row => Object.values(row)).filter(cell => typeof cell === 'object' && cell !== null && 'f' in cell && Boolean(cell.f)).length
     return [sheetName, count]
   }))
 }

@@ -258,12 +258,13 @@ async function legacyPreviewSource(
   // only ptlReference (often 0,0), clipping every glyph at the canvas edge.
   // Keep the platform rasterizer first when one is available: it has the
   // original native fonts and therefore remains the highest-fidelity option.
-  if (!source && extension === 'emf') source = mathTypeTextEmfToSvgDataUri(previewBytes, context.appearance)
+  if (!source && extension === 'emf') source = mathTypeTextEmfToSvgDataUri(previewBytes, context.appearance) ?? undefined
   if (!source && ['emf', 'wmf'].includes(extension)) {
     try {
-      source = extension === 'emf'
+      const rendered = extension === 'emf'
         ? await convertEmfToDataUrl(toArrayBuffer(previewBytes), { dpiScale: 1 })
         : await convertWmfToDataUrl(toArrayBuffer(previewBytes), { dpiScale: 1 })
+      source = rendered ?? undefined
     } catch (error) {
       console.warn('[LegacyEquation] Unable to render metafile preview in the renderer.', { ...context, error })
     }

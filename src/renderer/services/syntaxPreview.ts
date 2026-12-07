@@ -1,7 +1,7 @@
 export type PreviewLanguage = 'json' | 'python' | 'system-verilog'
 
 type Highlighter = {
-  codeToHtml: (source: string, options: { lang: PreviewLanguage; theme: 'catppuccin-latte' }) => Promise<string>
+  codeToHtml: (source: string, options: { lang: PreviewLanguage; theme: 'catppuccin-latte' }) => string | Promise<string>
 }
 
 let highlighterPromise: Promise<Highlighter> | null = null

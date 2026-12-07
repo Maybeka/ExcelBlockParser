@@ -57,13 +57,13 @@ export const extractionPanelProvider: WorkspaceFeaturePanelProvider = {
           onColumnFocus={context.setActiveColumn}
           onReconcilingChange={blockId => {
             const block = context.project.blocks.find(item => item.id === blockId)
-            context.setReconciliationItem(block ? { id: block.id, workbookId: block.workbookId, range: block.range, activeSheet: block.activeSheet } : null)
+            context.setReconciliationItem(block ? { id: block.id, workbookId: block.workbookId ?? null, range: block.range, activeSheet: block.activeSheet } : null)
           }}
           onReselectRange={context.takeReselectedRange}
           onPreviewSheet={context.setPreviewSheet}
           onFocusRange={blockId => {
             const block = context.project.blocks.find(item => item.id === blockId)
-            if (block) context.focusRange(block.workbookId, block.activeSheet, block.range)
+            if (block) context.focusRange(block.workbookId ?? null, block.activeSheet, block.range)
           }}
           onFocusRangeReset={source => {
             if (!source.workbookId || !source.range) return
@@ -104,7 +104,7 @@ export const extractionPanelProvider: WorkspaceFeaturePanelProvider = {
         avatarClassName: 'workspace-extractor-avatar',
         select: () => {
           if (block.workbookId) context.activateWorkbook(block.workbookId, block.activeSheet ?? undefined)
-          context.focusRange(block.workbookId, block.activeSheet, block.range)
+          context.focusRange(block.workbookId ?? null, block.activeSheet, block.range)
           context.selectProject(project => ({ ...project, activeBlockId: block.id, activeRegionId: null }))
         },
         move: direction => context.transactProject(project => moveBlock(project, block.id, direction)),

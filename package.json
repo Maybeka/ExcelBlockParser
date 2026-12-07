@@ -9,6 +9,7 @@
     "prepare": "node scripts/install-git-hooks.mjs",
     "setup:git-hooks": "node scripts/install-git-hooks.mjs",
     "verify:prepush": "node scripts/pre-push-check.mjs",
+    "test:types": "tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p tsconfig.node.json",
     "dev": "node scripts/patch-univer.mjs && electron-vite dev",
     "build": "node scripts/patch-univer.mjs && electron-vite build",
     "preview": "electron-vite preview",

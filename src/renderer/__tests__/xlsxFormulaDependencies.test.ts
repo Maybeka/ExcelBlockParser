@@ -38,6 +38,7 @@ describe('XLSX formula dependency scanner', () => {
 
     const { graph, full } = await scan(workbook)
 
+    if (!full) throw new Error('Expected a complete reference conversion')
     expect(graph.sheetNames).toEqual(['Inputs', 'Rate Table', 'Summary', 'Dashboard'])
     expect(graph.sheetNames).toEqual(full.workbookData.sheetOrder)
     expect(graph.dependencies).toEqual({

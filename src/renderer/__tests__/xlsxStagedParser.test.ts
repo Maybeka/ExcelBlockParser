@@ -58,7 +58,7 @@ describe('staged XLSX parser', () => {
     dashboard.getCell('A1').value = { formula: 'Inputs!A1 * Rates!A1', result: 12 }
     const notes = workbook.addWorksheet('Notes')
     notes.getCell('A1').value = 'This worksheet must not be loaded in the staged package.'
-    workbook.views = [{ activeTab: 2 }]
+    workbook.views = [{ activeTab: 2, x: 0, y: 0, width: 1000, height: 600, firstSheet: 0, visibility: 'visible' }]
     const source = await workbookBuffer(workbook)
 
     const staged = await withXmlRuntimeAsync(() => convertStagedXlsxToWorkbookData(source, 'staged.xlsx', 'Dashboard', { parseImages: false, parseOfficeMath: false }))
@@ -100,7 +100,7 @@ describe('staged XLSX parser', () => {
   it('retains worksheet relationship targets needed by the selected sheet', async () => {
     const workbook = new ExcelJS.Workbook()
     const selected = workbook.addWorksheet('Selected')
-    const imageId = workbook.addImage({ buffer: Buffer.from('not-a-real-image'), extension: 'png' })
+    const imageId = workbook.addImage({ buffer: Uint8Array.from(Buffer.from('not-a-real-image')).buffer, extension: 'png' })
     selected.addImage(imageId, 'A1:B2')
     workbook.addWorksheet('Excluded').getCell('A1').value = 'ignored'
     const source = await workbookBuffer(workbook)

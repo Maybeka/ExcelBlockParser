@@ -171,7 +171,7 @@ describe('project workspace', () => {
     }
     const loaded = recordProjectWorkbookLoaded(project, {
       workbookId: 'sales', fileName: 'selected-name.xlsx', filePath: '/data/sales.xlsx',
-      sheetNames: ['Orders', 'Summary'], activeSheetName: 'Summary',
+      sheetNames: ['Orders', 'Summary'], activeSheetName: 'Summary', sheetTabColors: {},
     }, builtInFeatureRegistry)
 
     expect(loaded.workbooks[0]).toMatchObject({
@@ -197,7 +197,7 @@ describe('project workspace', () => {
 
     const loaded = recordProjectWorkbookLoaded(project, {
       workbookId: 'costs', fileName: 'costs.xlsx', filePath: '/data/costs.xlsx',
-      sheetNames: ['Sheet1'], activeSheetName: 'Sheet1',
+      sheetNames: ['Sheet1'], activeSheetName: 'Sheet1', sheetTabColors: {},
     }, builtInFeatureRegistry)
 
     expect(loaded.activeWorkbookId).toBe('costs')
@@ -212,7 +212,7 @@ describe('project workspace', () => {
     }
     const loaded = recordProjectWorkbookLoaded(project, {
       workbookId: 'sales', fileName: 'sales.xlsx', filePath: '/data/sales.xlsx',
-      sheetNames: ['Sheet1'], activeSheetName: 'Sheet1',
+      sheetNames: ['Sheet1'], activeSheetName: 'Sheet1', sheetTabColors: {},
     }, builtInFeatureRegistry)
     expect(loaded.blocks).toEqual([])
     expect(loaded.activeBlockId).toBe('')

@@ -15,7 +15,7 @@ export function ExtractionHeaderActions({ context }: { context: WorkspaceFeature
     if (!item) return
     if (item.workbookId && item.workbookId !== context.loadedWorkbookId) context.activateWorkbook(item.workbookId, item.activeSheet ?? undefined)
     else if (item.activeSheet) context.spreadsheet.setActiveSheet(item.activeSheet)
-    context.focusRange(item.workbookId, item.activeSheet, item.range)
+    context.focusRange(item.workbookId ?? null, item.activeSheet, item.range)
     context.selectProject(current => kind === 'region'
       ? { ...current, activeRegionId: id, activeBlockId: '' }
       : { ...current, activeBlockId: id, activeRegionId: null })

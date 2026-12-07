@@ -3,6 +3,7 @@ import { builtInFeaturePanelRegistry, builtInFeatureRegistry } from '../features
 import { BuiltInFeatureRegistry, type ProjectFeatureModule } from '../features/core/projectFeature'
 import type { WorkspaceFeaturePanelContext } from '../features/panel/workspacePanel'
 import { createProject } from '../services/project'
+import type { ProjectConfig } from '../types'
 import { createUnavailableSpreadsheetCapability } from '../services/spreadsheetCapability'
 
 function noOpModule(id: string, overrides: Partial<ProjectFeatureModule> = {}): ProjectFeatureModule {
@@ -30,7 +31,7 @@ describe('built-in feature registration', () => {
   })
 
   it('exposes regions from every workbook and navigates to their owner', () => {
-    let project = {
+    let project: ProjectConfig = {
       ...createProject('Cross-workbook regions'),
       workbooks: [
         { id: 'sales', name: 'sales.xlsx', activeSheetName: 'Orders' },
@@ -78,7 +79,7 @@ describe('built-in feature registration', () => {
   })
 
   it('exposes blocks from every workbook and focuses the selected block owner', () => {
-    let project = {
+    let project: ProjectConfig = {
       ...createProject('Cross-workbook blocks'),
       workbooks: [
         { id: 'sales', name: 'sales.xlsx', activeSheetName: 'Orders' },
